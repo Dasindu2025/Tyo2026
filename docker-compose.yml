@@ -9,7 +9,7 @@ services:
     environment:
       POSTGRES_DB: tyotrack
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: root123123
     ports:
       - "5432:5432"
     volumes:
@@ -21,47 +21,59 @@ services:
       timeout: 5s
       retries: 5
 
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: tyotrack-redis
+    restart: unless-stopped
+    command: redis-server --requirepass root123123
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
   # Backend API
   api:
     build:
       context: .
-      dockerfile: docker/api.Dockerfile
+      dockerfile: apps/api/Dockerfile
     container_name: tyotrack-api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://postgres:password@postgres:5432/tyotrack
-      NODE_ENV: development
-      API_PORT: 3001
+      DATABASE_URL: postgresql://postgres:root123123@postgres:5432/tyotrack
+      REDIS_URL: redis://:root123123@redis:6379
+      NODE_ENV: production
+      PORT: 3000
+      JWT_SECRET: tyotrack-super-secret-jwt-key-min-32-characters-long
+      JWT_EXPIRES_IN: 7d
+      CORS_ORIGINS: https://tyotrack.com,http://localhost:3001,http://72.60.177.81:3001
     ports:
-      - "3001:3001"
+      - "3000:3000"
     depends_on:
       postgres:
         condition: service_healthy
-    volumes:
-      - ./apps/api:/app/apps/api
-      - /app/node_modules
-      - /app/apps/api/node_modules
 
   # Frontend Web App
   web:
     build:
       context: .
-      dockerfile: docker/web.Dockerfile
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api.tyotrack.com
     container_name: tyotrack-web
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:3001
-      NEXTAUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_API_URL: https://api.tyotrack.com
+      NODE_ENV: production
+      PORT: 3001
     ports:
-      - "3000:3000"
+      - "3001:3001"
     depends_on:
       - api
-    volumes:
-      - ./apps/web:/app/apps/web
-      - /app/node_modules
-      - /app/apps/web/node_modules
-      - /app/apps/web/.next
 
 volumes:
   postgres_data:
     driver: local
+  redis_data:
+    driver: local
+
