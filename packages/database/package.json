@@ -1,0 +1,27 @@
+{
+  "name": "@tyotrack/database",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Database schema and migrations for Tyotrack",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "db:generate": "drizzle-kit generate:pg",
+    "db:migrate": "tsx src/migrate.ts",
+    "db:seed": "tsx src/seed.ts",
+    "db:studio": "drizzle-kit studio",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.29.3",
+    "postgres": "^3.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "drizzle-kit": "^0.20.9",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3"
+  }
+}
